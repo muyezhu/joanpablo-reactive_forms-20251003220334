@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
 const _controlNameDelimiter = '.';
+const _unprovidedResetValue = Object();
 
 /// This is the base class for [FormGroup], [FormArray] and [FormControl].
 ///
@@ -539,7 +540,7 @@ abstract class AbstractControl<T> {
   ///
   /// ```
   void reset({
-    T? value,
+    Object? value = _unprovidedResetValue,
     bool updateParent = true,
     bool emitEvent = true,
     bool removeFocus = false,
@@ -548,7 +549,11 @@ abstract class AbstractControl<T> {
     markAsPristine(updateParent: updateParent);
     markAsUntouched(updateParent: updateParent);
 
-    updateValue(value, updateParent: updateParent, emitEvent: emitEvent);
+    final T? resolvedValue =
+        identical(value, _unprovidedResetValue) ? null : value as T?;
+
+    updateValue(resolvedValue,
+        updateParent: updateParent, emitEvent: emitEvent);
 
     if (disabled != null) {
       disabled
@@ -831,6 +836,8 @@ class FormControl<T> extends AbstractControl<T> {
   /// final priceControl = FormControl<double>(defaultValue: 0.0);
   /// ```
   ///
+  final T? _initialValue;
+
   FormControl({
     T? value,
     super.validators,
@@ -838,12 +845,35 @@ class FormControl<T> extends AbstractControl<T> {
     super.asyncValidatorsDebounceTime,
     super.touched,
     super.disabled,
-  }) {
+  })  : _initialValue = value {
     if (value != null) {
       this.value = value;
     } else {
       updateValueAndValidity();
     }
+  }
+
+  @override
+  void reset({
+    Object? value = _unprovidedResetValue,
+    bool updateParent = true,
+    bool emitEvent = true,
+    bool removeFocus = false,
+    bool? disabled,
+  }) {
+    // When no value is provided, restore the value that was originally used to
+    // construct the control so that a reset returns the control to its initial
+    // state.
+    final Object? resolvedValue =
+        identical(value, _unprovidedResetValue) ? _initialValue : value;
+
+    super.reset(
+      value: resolvedValue,
+      updateParent: updateParent,
+      emitEvent: emitEvent,
+      removeFocus: removeFocus,
+      disabled: disabled,
+    );
   }
 
   /// True if the control is marked as focused.
