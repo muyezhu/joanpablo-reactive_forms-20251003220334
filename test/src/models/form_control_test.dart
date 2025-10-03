@@ -202,6 +202,105 @@ void main() {
       expect(control.hasFocus, false, reason: 'control has focus');
     });
 
+    test('Reset control without value uses initial value from constructor', () {
+      // Given: a control with an initial value
+      final initialValue = 'initial';
+      final control = FormControl<String>(value: initialValue);
+
+      // When: value is changed
+      control.value = 'changed';
+      expect(control.value, 'changed');
+
+      // And: reset without providing a value
+      control.reset();
+
+      // Then: the control value is the initial value
+      expect(control.value, initialValue);
+    });
+
+    test('Reset control without value when no initial value sets null', () {
+      // Given: a control without initial value
+      final control = FormControl<String>();
+
+      // When: value is set
+      control.value = 'some value';
+      expect(control.value, 'some value');
+
+      // And: reset without providing a value
+      control.reset();
+
+      // Then: the control value is null
+      expect(control.value, null);
+    });
+
+    test('Reset control with explicit value overrides initial value', () {
+      // Given: a control with an initial value
+      final initialValue = 'initial';
+      final control = FormControl<String>(value: initialValue);
+
+      // When: value is changed
+      control.value = 'changed';
+
+      // And: reset with explicit value
+      final resetValue = 'reset value';
+      control.reset(value: resetValue);
+
+      // Then: the control value is the reset value, not the initial value
+      expect(control.value, resetValue);
+    });
+
+    test('Reset control with null value when initial value exists', () {
+      // Given: a control with an initial value
+      final initialValue = 'initial';
+      final control = FormControl<String>(value: initialValue);
+
+      // When: value is changed
+      control.value = 'changed';
+
+      // And: reset with explicit null value
+      control.reset(value: null);
+
+      // Then: the control value is null (explicit null overrides initial value)
+      expect(control.value, null);
+    });
+
+    test('Reset control preserves initial value for multiple resets', () {
+      // Given: a control with an initial value
+      final initialValue = 'initial';
+      final control = FormControl<String>(value: initialValue);
+
+      // When: value is changed and reset multiple times
+      control.value = 'first change';
+      control.reset();
+      expect(control.value, initialValue);
+
+      control.value = 'second change';
+      control.reset();
+      expect(control.value, initialValue);
+
+      control.value = 'third change';
+      control.reset();
+
+      // Then: the control value is always the initial value
+      expect(control.value, initialValue);
+    });
+
+    test('Reset control with typed initial value', () {
+      // Given: a control with a typed initial value
+      final initialValue = 42;
+      final control = FormControl<int>(value: initialValue);
+
+      // When: value is changed
+      control.value = 100;
+
+      // And: reset without providing a value
+      control.reset();
+
+      // Then: the control value is the initial value with correct type
+      expect(control.value, initialValue);
+      expect(control.value, isA<int>());
+    });
+
     test('Set value to a control programmatically does not marks it dirty', () {
       // Given: a control
       final control = FormControl<String>();

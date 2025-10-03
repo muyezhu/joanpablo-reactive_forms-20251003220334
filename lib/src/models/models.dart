@@ -800,6 +800,7 @@ class FormControl<T> extends AbstractControl<T> {
   final _focusChanges = StreamController<bool>.broadcast();
   FocusController? _focusController;
   bool _hasFocus = false;
+  T? _initialValue;
 
   /// Creates a new FormControl instance.
   ///
@@ -838,7 +839,7 @@ class FormControl<T> extends AbstractControl<T> {
     super.asyncValidatorsDebounceTime,
     super.touched,
     super.disabled,
-  }) {
+  }) : _initialValue = value {
     if (value != null) {
       this.value = value;
     } else {
@@ -848,6 +849,49 @@ class FormControl<T> extends AbstractControl<T> {
 
   /// True if the control is marked as focused.
   bool get hasFocus => _hasFocus;
+
+  /// Resets the form control, marking it as [pristine] and [untouched],
+  /// and resetting the value.
+  ///
+  /// If no value is provided, the control will reset to the initial value
+  /// that was provided in the constructor, or null if no initial value was set.
+  ///
+  /// The argument [disabled] is optional and resets the disabled status of the
+  /// control. If value is `true` then if will disable the control, if value is
+  /// `false` then if will enable the control, and if the value is `null` or
+  /// not set (the default) then the control will state in the same state that
+  /// it previously has.
+  ///
+  /// The argument [removeFocus] is optional and remove the UI focus from the
+  /// control.
+  ///
+  /// When [updateParent] is true or not supplied (the default) each change
+  /// affects this control and its parent, otherwise only affects to this
+  /// control.
+  ///
+  /// When [emitEvent] is true or not supplied (the default), both the
+  /// *statusChanges* and *valueChanges* events notify listeners with the
+  /// latest status and value when the control is reset. When false, no events
+  /// are emitted.
+  @override
+  void reset({
+    T? value,
+    bool updateParent = true,
+    bool emitEvent = true,
+    bool removeFocus = false,
+    bool? disabled,
+  }) {
+    // If no value is provided, use the initial value from constructor
+    final resetValue = value ?? _initialValue;
+    
+    super.reset(
+      value: resetValue,
+      updateParent: updateParent,
+      emitEvent: emitEvent,
+      removeFocus: removeFocus,
+      disabled: disabled,
+    );
+  }
 
   /// Gets the focus controller registered with in this control.
   ///
