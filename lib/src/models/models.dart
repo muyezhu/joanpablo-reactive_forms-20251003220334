@@ -798,6 +798,8 @@ abstract class AbstractControl<T> {
 /// Tracks the value and validation status of an individual form control.
 class FormControl<T> extends AbstractControl<T> {
   final _focusChanges = StreamController<bool>.broadcast();
+  final T? _initialValue;
+
   FocusController? _focusController;
   bool _hasFocus = false;
 
@@ -838,7 +840,7 @@ class FormControl<T> extends AbstractControl<T> {
     super.asyncValidatorsDebounceTime,
     super.touched,
     super.disabled,
-  }) {
+  }) : _initialValue = value {
     if (value != null) {
       this.value = value;
     } else {
@@ -1009,6 +1011,23 @@ class FormControl<T> extends AbstractControl<T> {
   @override
   void patchValue(T? value, {bool updateParent = true, bool emitEvent = true}) {
     updateValue(value, updateParent: updateParent, emitEvent: emitEvent);
+  }
+
+  @override
+  void reset({
+    T? value,
+    bool updateParent = true,
+    bool emitEvent = true,
+    bool removeFocus = false,
+    bool? disabled,
+  }) {
+    super.reset(
+      value: value ?? _initialValue,
+      updateParent: updateParent,
+      emitEvent: emitEvent,
+      removeFocus: removeFocus,
+      disabled: disabled,
+    );
   }
 
   @override
