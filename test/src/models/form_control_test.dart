@@ -73,14 +73,54 @@ void main() {
       expect(formControl.errors[ValidationMessage.minLength] != null, true);
     });
 
-    test('Reset a control set value to null', () {
-      final formControl = FormControl(value: 'john doe');
+    group('FormControl.reset', () {
+      test('resets to initial value if no value is provided', () {
+        // Given a control with an initial value
+        final formControl = FormControl(value: 'initial');
+        formControl.value = 'new value';
 
-      formControl.value = 'hello john';
+        // When reset without a value
+        formControl.reset();
 
-      formControl.reset();
+        // Then value is the initial value
+        expect(formControl.value, 'initial');
+      });
 
-      expect(formControl.value, null);
+      test('resets to null if no initial value was provided', () {
+        // Given a control with no initial value
+        final formControl = FormControl<String>();
+        formControl.value = 'new value';
+
+        // When reset without a value
+        formControl.reset();
+
+        // Then value is null
+        expect(formControl.value, isNull);
+      });
+
+      test('resets to a new value if a value is provided', () {
+        // Given a control with an initial value
+        final formControl = FormControl(value: 'initial');
+        formControl.value = 'new value';
+
+        // When reset with a value
+        formControl.reset(value: 'resetted value');
+
+        // Then value is the new value
+        expect(formControl.value, 'resetted value');
+      });
+
+      test('resets to initial value if reset(value: null) is called', () {
+        // Given a control with an initial value
+        final formControl = FormControl(value: 'initial');
+        formControl.value = 'new value';
+
+        // When reset with value: null
+        formControl.reset(value: null);
+
+        // Then value is the initial value
+        expect(formControl.value, 'initial');
+      });
     });
 
     test('Assert error if debounce time < 0', () {
